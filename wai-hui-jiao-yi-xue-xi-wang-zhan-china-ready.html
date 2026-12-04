@@ -1,0 +1,1112 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>外汇交易学习网站 · 从入门到实战</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      * { box-sizing: border-box; }
+      :root{
+        --bg:#f4f6f4; --bg2:#ecefec; --panel:#ffffff; --panel2:#eef2ee;
+        --ink:#13211b; --ink2:#42554b; --muted:#71827a;
+        --line:#d8e0da; --line2:#c3d0c6;
+        --up:#0e9f6e; --up-soft:#e2f4ec;
+        --down:#d94848; --down-soft:#fbe9e9;
+        --accent:#0b6e4f; --accent-ink:#ffffff;
+        --gold:#b98a1c; --gold-soft:#faf0d7;
+        --chart-bg:#fbfcfb; --grid:#e3eae4;
+        --shadow:0 10px 30px rgba(19,33,27,.08);
+        --radius:14px;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#0b100e; --bg2:#0e1512; --panel:#131c17; --panel2:#182420;
+          --ink:#e8f0eb; --ink2:#b3c4ba; --muted:#7e9186;
+          --line:#24332b; --line2:#2f4438;
+          --up:#2fce8f; --up-soft:#123527;
+          --down:#f06464; --down-soft:#3a1d1d;
+          --accent:#17b183; --accent-ink:#06110c;
+          --gold:#e0aa3e; --gold-soft:#33270e;
+          --chart-bg:#0e1512; --grid:#1d2b23;
+          --shadow:0 10px 30px rgba(0,0,0,.45);
+        }
+      }
+      html{ scroll-behavior:smooth; }
+      @media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } *{ animation:none!important; transition:none!important; } }
+      body{ margin:0; background:var(--bg); color:var(--ink);
+        font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+        font-size:16px; line-height:1.65; -webkit-font-smoothing:antialiased; }
+      .mono{ font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace; }
+      a{ color:var(--accent); }
+      h1,h2,h3{ line-height:1.25; margin:0; }
+      .wrap{ max-width:1120px; margin:0 auto; padding:0 20px; }
+
+      /* ---------- nav ---------- */
+      header.nav{ position:sticky; top:0; z-index:50; background:color-mix(in srgb, var(--bg) 88%, transparent);
+        backdrop-filter:blur(10px); border-bottom:1px solid var(--line); }
+      .nav-in{ display:flex; align-items:center; gap:18px; height:58px; }
+      .brand{ font-weight:900; font-size:17px; letter-spacing:.02em; white-space:nowrap; }
+      .brand .dot{ color:var(--up); }
+      nav.links{ display:flex; gap:4px; margin-left:auto; overflow-x:auto; scrollbar-width:none; }
+      nav.links::-webkit-scrollbar{ display:none; }
+      nav.links a{ color:var(--ink2); text-decoration:none; font-size:14px; font-weight:500;
+        padding:9px 12px; border-radius:8px; white-space:nowrap; }
+      nav.links a:hover{ background:var(--panel2); color:var(--ink); }
+
+      /* ---------- ticker ---------- */
+      .ticker{ background:var(--ink); color:var(--bg); overflow:hidden; position:relative; }
+      .ticker-badge{ position:absolute; left:0; top:0; bottom:0; z-index:2; display:flex; align-items:center;
+        padding:0 12px; background:var(--gold); color:#191204; font-size:12px; font-weight:700; white-space:nowrap; }
+      @media (prefers-color-scheme: dark){ .ticker{ background:#060a08; color:#cfe0d6; } }
+      .ticker-track{ display:flex; gap:0; width:max-content; animation:tick 46s linear infinite; padding:7px 0; }
+      .ticker:hover .ticker-track{ animation-play-state:paused; }
+      @keyframes tick{ from{ transform:translateX(0);} to{ transform:translateX(-50%);} }
+      .tick-item{ display:flex; gap:8px; align-items:baseline; padding:0 22px; font-size:13px; white-space:nowrap; }
+      .tick-item b{ font-weight:600; }
+      .tick-up{ color:#2fce8f; } .tick-dn{ color:#f06464; }
+      .ticker-note{ font-size:11px; opacity:.55; padding:0 22px; align-self:center; white-space:nowrap; }
+
+      /* ---------- hero ---------- */
+      .hero{ padding:52px 0 40px; }
+      .hero-grid{ display:grid; grid-template-columns:1.05fr .95fr; gap:36px; align-items:center; }
+      .hero h1{ font-size:clamp(30px,4.6vw,46px); font-weight:900; letter-spacing:-.01em; }
+      .hero h1 em{ font-style:normal; color:var(--accent); }
+      .hero p.lead{ color:var(--ink2); font-size:17px; margin:16px 0 24px; max-width:34em; }
+      .hero-cta{ display:flex; gap:12px; flex-wrap:wrap; }
+      .btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; border:1px solid var(--line2);
+        background:var(--panel); color:var(--ink); font:inherit; font-weight:700; font-size:15px;
+        padding:10px 20px; border-radius:10px; cursor:pointer; text-decoration:none; min-height:44px; }
+      .btn:hover{ border-color:var(--accent); }
+      .btn.primary{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+      .btn.primary:hover{ filter:brightness(1.08); }
+      .btn.ghost{ background:transparent; }
+      .btn.small{ min-height:38px; padding:6px 14px; font-size:14px; }
+      .btn.buy{ background:var(--up); border-color:var(--up); color:#fff; }
+      .btn.sell{ background:var(--down); border-color:var(--down); color:#fff; }
+      .btn:disabled{ opacity:.45; cursor:not-allowed; }
+      .hero-stats{ display:flex; gap:28px; margin-top:30px; flex-wrap:wrap; }
+      .hero-stats div b{ display:block; font-size:22px; font-weight:900; }
+      .hero-stats div span{ font-size:13px; color:var(--muted); }
+      .hero-card{ background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+        box-shadow:var(--shadow); padding:18px; }
+      .hero-card .hc-head{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px; }
+      .hero-card .hc-head b{ font-size:15px; }
+      .hero-card .hc-head span{ font-size:12px; color:var(--muted); }
+      canvas.chart{ width:100%; display:block; background:var(--chart-bg); border-radius:8px; }
+      .hc-foot{ display:flex; gap:16px; margin-top:10px; font-size:13px; color:var(--ink2); flex-wrap:wrap; }
+      .hc-foot b{ font-size:15px; }
+
+      /* ---------- sections ---------- */
+      section{ padding:52px 0 8px; }
+      .sec-head{ margin-bottom:22px; }
+      .sec-head h2{ font-size:clamp(23px,3vw,30px); font-weight:900; }
+      .sec-head p{ color:var(--ink2); margin:8px 0 0; max-width:46em; }
+      .card{ background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:22px; }
+      .grid3{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+      .grid2{ display:grid; grid-template-columns:repeat(2,1fr); gap:16px; }
+
+      /* ---------- paths ---------- */
+      .path-tabs{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; }
+      .path-tab{ border:1px solid var(--line2); background:var(--panel); color:var(--ink2); border-radius:999px;
+        padding:9px 20px; font:inherit; font-weight:700; font-size:15px; cursor:pointer; min-height:42px; }
+      .path-tab[aria-selected="true"]{ background:var(--ink); color:var(--bg); border-color:var(--ink); }
+      .progress-row{ display:flex; align-items:center; gap:14px; margin:4px 0 18px; font-size:14px; color:var(--ink2); }
+      .progress-bar{ flex:1; height:8px; background:var(--panel2); border-radius:99px; overflow:hidden; border:1px solid var(--line); }
+      .progress-fill{ height:100%; width:0%; background:var(--up); transition:width .4s ease; }
+      .lesson{ border:1px solid var(--line); border-radius:12px; background:var(--panel); margin-bottom:10px; overflow:hidden; }
+      .lesson summary{ list-style:none; cursor:pointer; display:flex; align-items:center; gap:12px; padding:14px 18px; min-height:52px; }
+      .lesson summary::-webkit-details-marker{ display:none; }
+      .lesson summary:hover{ background:var(--panel2); }
+      .lesson .no{ font-family:"IBM Plex Mono",monospace; font-size:13px; color:var(--muted); width:30px; flex:none; }
+      .lesson summary b{ font-size:16px; flex:1; }
+      .lesson .mins{ font-size:12px; color:var(--muted); white-space:nowrap; }
+      .lesson .chev{ color:var(--muted); transition:transform .2s; flex:none; }
+      .lesson details[open ] .chev{ transform:rotate(180deg); }
+      .lesson-foot{ border-top:1px solid var(--line); padding:10px 18px 10px 60px; display:flex; align-items:center; gap:12px; background:var(--panel2); }
+      .lesson-foot span{ font-size:13px; color:var(--muted); }
+      .lesson-body{ padding:4px 18px 18px 60px; color:var(--ink2); font-size:15px; }
+      .lesson-body p{ margin:8px 0; }
+      .lesson-body ul{ margin:8px 0; padding-left:20px; }
+      .lesson-body li{ margin:4px 0; }
+      .lesson-body .keybox{ background:var(--up-soft); border-radius:10px; padding:12px 14px; margin:12px 0; color:var(--ink); font-size:14px; }
+      .lesson-body .warnbox{ background:var(--gold-soft); border-radius:10px; padding:12px 14px; margin:12px 0; color:var(--ink); font-size:14px; }
+      .lesson-body table{ border-collapse:collapse; width:100%; margin:12px 0; font-size:14px; }
+      .lesson-body th,.lesson-body td{ border:1px solid var(--line); padding:8px 10px; text-align:left; }
+      .lesson-body th{ background:var(--panel2); }
+      .done-btn{ margin-top:10px; }
+      .done-btn.done{ background:var(--up-soft); border-color:var(--up); color:var(--up); }
+
+      /* ---------- concepts ---------- */
+      .concept h3{ font-size:17px; margin-bottom:8px; display:flex; align-items:center; gap:10px; }
+      .concept .ic{ width:34px; height:34px; flex:none; border-radius:9px; background:var(--up-soft); color:var(--up);
+        display:inline-flex; align-items:center; justify-content:center; }
+      .concept p{ color:var(--ink2); font-size:14.5px; margin:0; }
+      .concept .ex{ margin-top:10px; font-size:13.5px; background:var(--panel2); border-radius:8px; padding:9px 12px; color:var(--ink2); }
+      .concept .ex b{ color:var(--ink); }
+
+      /* ---------- simulator ---------- */
+      .sim-layout{ display:grid; grid-template-columns:1.6fr 1fr; gap:16px; align-items:start; }
+      .sim-head{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px; }
+      .sim-head .pair{ font-size:18px; font-weight:900; }
+      .sim-head .price{ font-size:18px; font-weight:600; }
+      .sim-controls{ display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+      .sim-controls select, .field select, .field input{ font:inherit; font-size:15px; padding:8px 10px; border-radius:9px;
+        border:1px solid var(--line2); background:var(--panel); color:var(--ink); width:100%; }
+      .acct{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+      .acct div{ background:var(--panel2); border-radius:10px; padding:10px 12px; }
+      .acct span{ display:block; font-size:12px; color:var(--muted); }
+      .acct b{ font-size:17px; }
+      .pos-box{ border:1px dashed var(--line2); border-radius:10px; padding:12px 14px; font-size:14px; color:var(--ink2); margin-bottom:14px; }
+      .pos-box.has{ border-style:solid; }
+      .trade-log{ max-height:190px; overflow:auto; font-size:13px; }
+      .trade-log table{ width:100%; border-collapse:collapse; }
+      .trade-log td,.trade-log th{ padding:6px 6px; border-bottom:1px solid var(--line); text-align:left; white-space:nowrap; }
+      .pnl-pos{ color:var(--up); font-weight:700; } .pnl-neg{ color:var(--down); font-weight:700; }
+      .sim-note{ font-size:13px; color:var(--muted); margin-top:10px; }
+
+      /* ---------- calculators ---------- */
+      .calc-tabs{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+      .field{ margin-bottom:14px; }
+      .field label{ display:block; font-size:13.5px; font-weight:600; color:var(--ink2); margin-bottom:6px; }
+      .calc-out{ background:var(--up-soft); border-radius:12px; padding:16px; }
+      .calc-out .big{ font-size:26px; font-weight:900; }
+      .calc-out p{ margin:6px 0 0; font-size:13.5px; color:var(--ink2); }
+      .formula{ font-size:13px; color:var(--muted); margin-top:12px; }
+
+      /* ---------- indicators ---------- */
+      .rsi-wrap{ display:flex; gap:20px; align-items:center; flex-wrap:wrap; }
+      .rsi-gauge{ flex:1; min-width:220px; }
+      .rsi-bar{ height:16px; border-radius:99px; position:relative;
+        background:linear-gradient(to right, var(--up) 0 30%, var(--line2) 30% 70%, var(--down) 70% 100%); }
+      .rsi-marker{ position:absolute; top:-6px; width:4px; height:28px; background:var(--ink); border-radius:2px; transform:translateX(-2px); }
+      .rsi-labels{ display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-top:6px; }
+      input[type="range"]{ width:100%; accent-color:var(--accent); min-height:36px; }
+
+      /* ---------- glossary ---------- */
+      .search-row{ display:flex; gap:10px; margin-bottom:16px; }
+      .search-row input{ flex:1; font:inherit; font-size:15px; padding:10px 14px; border-radius:10px; border:1px solid var(--line2);
+        background:var(--panel); color:var(--ink); min-height:44px; }
+      .term{ padding:16px 18px; }
+      .term h3{ font-size:15.5px; }
+      .term h3 .en{ color:var(--muted); font-weight:500; font-size:13px; margin-left:6px; }
+      .term p{ margin:6px 0 0; font-size:14px; color:var(--ink2); }
+      .term.hide{ display:none; }
+
+      /* ---------- quiz ---------- */
+      .quiz-q{ margin-bottom:20px; }
+      .quiz-q h3{ font-size:16px; margin-bottom:10px; }
+      .quiz-q h3 .qn{ color:var(--accent); margin-right:8px; }
+      .opt{ display:block; width:100%; text-align:left; font:inherit; font-size:15px; padding:11px 14px; margin:6px 0;
+        border:1px solid var(--line2); border-radius:10px; background:var(--panel); color:var(--ink); cursor:pointer; min-height:46px; }
+      .opt:hover{ border-color:var(--accent); }
+      .opt.correct{ background:var(--up-soft); border-color:var(--up); font-weight:700; }
+      .opt.wrong{ background:var(--down-soft); border-color:var(--down); }
+      .opt:disabled{ cursor:default; opacity:.85; }
+      .quiz-why{ font-size:14px; color:var(--ink2); background:var(--panel2); border-radius:8px; padding:10px 12px; margin-top:8px; display:none; }
+      .quiz-why.show{ display:block; }
+      .quiz-score{ text-align:center; padding:26px; display:none; }
+      .quiz-score.show{ display:block; }
+      .quiz-score .big{ font-size:40px; font-weight:900; }
+
+      /* ---------- risk / footer ---------- */
+      .risk-list{ list-style:none; margin:0; padding:0; }
+      .risk-list li{ display:flex; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); }
+      .risk-list li:last-child{ border-bottom:none; }
+      .risk-list .n{ font-family:"IBM Plex Mono",monospace; font-weight:600; color:var(--gold); flex:none; }
+      .risk-list p{ margin:2px 0 0; color:var(--ink2); font-size:14.5px; }
+      .risk-list b{ font-size:15.5px; }
+      footer{ margin-top:60px; border-top:1px solid var(--line); background:var(--bg2); }
+      .foot-in{ padding:28px 0 40px; font-size:13.5px; color:var(--muted); }
+      .foot-in b{ color:var(--ink2); }
+      .disclaimer{ border:1px solid var(--gold); background:var(--gold-soft); border-radius:12px; padding:14px 16px;
+        font-size:13.5px; color:var(--ink); margin-bottom:18px; }
+
+      @media (max-width:900px){
+        .hero-grid,.sim-layout{ grid-template-columns:1fr; }
+        .grid3{ grid-template-columns:1fr 1fr; }
+      }
+      @media (max-width:600px){
+        .grid3,.grid2{ grid-template-columns:1fr; }
+        .hero{ padding:34px 0 26px; }
+        section{ padding:38px 0 4px; }
+        .lesson-body{ padding-left:18px; }
+        .lesson-foot{ padding-left:18px; }
+        .brand{ font-size:15px; }
+        .acct{ grid-template-columns:1fr 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="nav">
+      <div class="wrap nav-in">
+        <div class="brand">汇学堂 <span class="dot">FX</span> ACADEMY</div>
+        <nav class="links" aria-label="主导航">
+          <a href="https://portal.qaplex.com/register?node=MTE3Njgz&language=zh-Hans" target="_blank" rel="noopener" style="color:var(--accent); font-weight:700;">开设实盘账户</a>
+          <a href="#paths">学习路径</a>
+          <a href="#concepts">核心概念</a>
+          <a href="#sim">模拟盘</a>
+          <a href="#indicators">技术指标</a>
+          <a href="#calc">计算器</a>
+          <a href="#glossary">术语库</a>
+          <a href="#quiz">结业测验</a>
+        </nav>
+      </div>
+    </header>
+
+    <div class="ticker"><span class="ticker-badge">模拟行情 · 教学演示</span><div class="ticker-track" id="tickerTrack" aria-hidden="true"></div></div>
+
+    <div class="wrap">
+      <!-- ============ HERO ============ -->
+      <div class="hero">
+        <div class="hero-grid">
+          <div>
+            <h1>外汇交易，<br />从<em>看懂第一根 K 线</em>开始学起</h1>
+            <p class="lead">一套完整的自学课程：零基础先搞懂货币对、点值和杠杆；进阶学 K 线形态、技术指标和基本面；最后在模拟盘里用虚拟资金练手，把风险管理练成习惯——全程不需要真金白银。</p>
+            <div class="hero-cta">
+              <a class="btn primary" href="#paths">开始学习路径</a>
+              <a class="btn" href="#sim">先去模拟盘练手</a>
+              <a class="btn" href="https://portal.qaplex.com/register?node=MTE3Njgz&language=zh-Hans" target="_blank" rel="noopener">开设实盘账户</a>
+            </div>
+            <div class="hero-stats">
+              <div><b>3 个阶段</b><span>入门 · 进阶 · 实战</span></div>
+              <div><b>15 节课</b><span>每节都带要点总结</span></div>
+              <div><b>＄10,000</b><span>模拟资金随便练</span></div>
+              <div><b>8 道题</b><span>结业测验验成果</span></div>
+            </div>
+          </div>
+          <div class="hero-card">
+            <div class="hc-head"><b>EUR/USD 欧元/美元</b><span>首页演示图 · 模拟行情</span></div>
+            <canvas class="chart" id="heroChart" height="220" aria-label="欧元美元模拟K线图"></canvas>
+            <div class="hc-foot">
+              <span>最新价 <b class="mono" id="heroPrice">—</b></span>
+              <span>今日涨跌 <b class="mono" id="heroChg">—</b></span>
+              <span>点差 <b class="mono">1.2 点</b></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ PATHS ============ -->
+      <section id="paths">
+        <div class="sec-head">
+          <h2>学习路径：三个阶段，都要</h2>
+          <p>按顺序学效果最好：先打地基，再学看盘，最后练实战。点开任意一课展开内容，学完点「标记已学完」，进度条会记住你这一轮的进度。</p>
+        </div>
+        <div class="path-tabs" role="tablist" aria-label="学习阶段">
+          <button class="path-tab" role="tab" data-path="beginner" aria-selected="true">🌱 入门 · 零基础</button>
+          <button class="path-tab" role="tab" data-path="intermediate" aria-selected="false">📈 进阶 · 看盘分析</button>
+          <button class="path-tab" role="tab" data-path="advanced" aria-selected="false">🎯 实战 · 策略与风控</button>
+        </div>
+        <div class="progress-row">
+          <span id="progressText">本阶段进度 0 / 5</span>
+          <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+        <div id="lessonList"></div>
+      </section>
+
+      <!-- ============ CONCEPTS ============ -->
+      <section id="concepts">
+        <div class="sec-head">
+          <h2>六个核心概念，先弄懂再下单</h2>
+          <p>外汇交易里 90% 的新手亏损，来自没搞懂下面这六件事。每个概念都配了一个能算出具体数字的例子。</p>
+        </div>
+        <div class="grid3" id="conceptGrid"></div>
+      </section>
+
+      <!-- ============ SIMULATOR ============ -->
+      <section id="sim">
+        <div class="sec-head">
+          <h2>K 线模拟盘：用虚拟资金练真感觉</h2>
+          <p>行情由模拟引擎随机生成，节奏和真实市场相似但不是真实报价。用 10,000 美元虚拟资金买入或卖出 EUR/USD，体会杠杆下盈亏被放大的速度——这正是模拟盘存在的意义。</p>
+        </div>
+        <div class="sim-layout">
+          <div class="card">
+            <div class="sim-head">
+              <span class="pair">EUR/USD</span>
+              <span style="font-size:12px; color:var(--gold); font-weight:700;">独立模拟演示 · 非真实报价</span>
+              <span class="price mono" id="simPrice">1.0850</span>
+              <span class="mono" id="simChg" style="font-size:14px;">—</span>
+              <span style="margin-left:auto; display:flex; gap:8px;">
+                <button class="btn small" id="simPlayBtn" type="button">⏸ 暂停</button>
+                <button class="btn small" id="simResetBtn" type="button">↺ 重置账户</button>
+              </span>
+            </div>
+            <canvas class="chart" id="simChart" height="300" aria-label="模拟交易K线图"></canvas>
+            <div class="sim-controls">
+              <div class="field" style="margin:0; min-width:130px;">
+                <label for="simLots">交易手数</label>
+                <select id="simLots">
+                  <option value="0.01">0.01 手（迷你练习）</option>
+                  <option value="0.1" selected>0.1 手</option>
+                  <option value="0.5">0.5 手</option>
+                  <option value="1">1 手（标准手）</option>
+                  <option value="2">2 手（重仓）</option>
+                </select>
+              </div>
+              <div style="display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap;">
+                <button class="btn buy" id="buyBtn" type="button">买入 / 做多</button>
+                <button class="btn sell" id="sellBtn" type="button">卖出 / 做空</button>
+                <button class="btn" id="closeBtn" type="button" disabled>平仓</button>
+              </div>
+            </div>
+            <p class="sim-note">规则：1 标准手 = 100,000 单位基础货币；EUR/USD 每波动 1 个点（0.0001），1 手盈亏约 10 美元。模拟盘含 1.2 点点差成本，开仓即扣。价格仅在本页面内模拟，不连接任何真实市场。</p>
+          </div>
+          <div class="card">
+            <h3 style="margin-bottom:12px;">我的模拟账户</h3>
+            <div class="acct">
+              <div><span>余额 Balance</span><b class="mono" id="acctBalance">$10,000.00</b></div>
+              <div><span>净值 Equity</span><b class="mono" id="acctEquity">$10,000.00</b></div>
+              <div><span>浮动盈亏</span><b class="mono" id="acctFloat">$0.00</b></div>
+              <div><span>已完成交易</span><b class="mono" id="acctTrades">0 笔</b></div>
+            </div>
+            <div class="pos-box" id="posBox">当前无持仓。点「买入」或「卖出」开第一笔仓。</div>
+            <h3 style="margin:16px 0 8px; font-size:15px;">交易记录</h3>
+            <div class="trade-log" id="tradeLog">
+              <table><thead><tr><th>方向</th><th>手数</th><th>开仓</th><th>平仓</th><th>盈亏</th></tr></thead>
+              <tbody id="tradeLogBody"><tr><td colspan="5" style="color:var(--muted);">暂无记录</td></tr></tbody></table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ INDICATORS ============ -->
+      <section id="indicators">
+        <div class="sec-head">
+          <h2>技术指标速览</h2>
+          <p>指标不是水晶球，它们只是把价格数据换一种方式呈现。下面四个是最常用、也最值得先掌握的。拖动 RSI 滑杆，感受一下「超买」和「超卖」是怎么判断的。</p>
+        </div>
+        <div class="grid2">
+          <div class="card concept">
+            <h3>移动平均线 MA</h3>
+            <p>把过去 N 根 K 线的收盘价取平均，连成一条平滑的线。短期均线（如 20 日）在长期均线（如 60 日）上方，通常视为上升趋势；价格在均线之上偏强、之下偏弱。均线交叉（金叉/死叉）是最经典的趋势信号，但震荡行情里会频繁假信号。</p>
+            <div class="ex"><b>用法示例：</b>20 日均线向上穿过 60 日均线 = 金叉，趋势可能转多；反之死叉转空。</div>
+          </div>
+          <div class="card concept">
+            <h3>MACD</h3>
+            <p>由快慢两条指数均线的差值衍生：DIF 线、DEA 线和红绿柱。柱子由绿转红、DIF 上穿 DEA，常被看作动能转强的信号。它对趋势行情很灵敏，但横盘时信号杂乱，需结合趋势过滤使用。</p>
+            <div class="ex"><b>记住一点：</b>MACD 是「趋势 + 动能」指标，震荡市里别单独用它下单。</div>
+          </div>
+          <div class="card">
+            <h3 style="margin-bottom:8px;">RSI 相对强弱指数（可拖动试试）</h3>
+            <p style="color:var(--ink2); font-size:14.5px; margin:0 0 14px;">RSI 把最近一段时间的涨跌力量换算成 0–100 的数值。一般 70 以上算「超买」（涨得太急，可能回调），30 以下算「超卖」（跌过头了，可能反弹）。注意：强趋势里 RSI 可以长时间停留在超买区，别一看到 70 就反向开仓。</p>
+            <div class="rsi-wrap">
+              <div class="rsi-gauge">
+                <div class="rsi-bar"><div class="rsi-marker" id="rsiMarker" style="left:55%;"></div></div>
+                <div class="rsi-labels"><span>0 超卖</span><span>30</span><span>50 中性</span><span>70</span><span>100 超买</span></div>
+              </div>
+              <div style="min-width:130px;">
+                <div class="mono" style="font-size:28px; font-weight:600;" id="rsiValue">55</div>
+                <div id="rsiText" style="font-size:14px; color:var(--ink2);">中性区域，多空力量均衡</div>
+              </div>
+            </div>
+            <input type="range" id="rsiSlider" min="0" max="100" value="55" aria-label="RSI 数值" />
+          </div>
+          <div class="card concept">
+            <h3>布林带 Bollinger Bands</h3>
+            <p>中轨是一条 20 周期均线，上下轨是中轨 ±2 倍标准差。带宽变窄说明波动率被压缩，往往是大行情的前兆；价格触及上轨不等于立刻做空——强趋势中价格会「贴着上轨走」。它最适合用来衡量波动率和相对高低，而不是直接当买卖按钮。</p>
+            <div class="ex"><b>经典形态：</b>布林带极度收窄（挤压）后开口放大，通常意味着新一波趋势启动。</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ FUNDAMENTALS ============ -->
+      <section id="fundamentals">
+        <div class="sec-head">
+          <h2>基本面：真正推动汇率的大手</h2>
+          <p>技术分析看「价格怎么走」，基本面回答「为什么走」。长期汇率的背后，是各国利率、通胀和经济增长的差异。</p>
+        </div>
+        <div class="grid3">
+          <div class="card concept">
+            <h3>央行利率与利差</h3>
+            <p>资金天然流向利率更高的地方。美联储加息、欧央行按兵不动时，美元相对欧元往往走强。交易外汇，本质上是在交易两个国家货币政策的预期差——所以每次央行会议都是行情大波动的时刻。</p>
+            <div class="ex"><b>关注：</b>美联储 FOMC、欧洲央行 ECB、日本央行 BoJ 的利率决议与发布会。</div>
+          </div>
+          <div class="card concept">
+            <h3>非农就业数据 NFP</h3>
+            <p>每月第一个周五公布的美国非农就业人数，是外汇市场最重磅的定时炸弹：数据大幅偏离预期时，美元几分钟内能波动上百点。新手在非农公布前后应空仓观望，点差也会在那时急剧扩大。</p>
+            <div class="ex"><b>经验：</b>数据行情拼的是速度和运气，不是技术——避开就是赢一半。</div>
+          </div>
+          <div class="card concept">
+            <h3>通胀 CPI 与 GDP</h3>
+            <p>通胀数据决定央行加不加息：CPI 高于预期 → 市场预期加息 → 货币走强。GDP 反映经济冷热，零售销售、PMI 则是月度间的温度计。看数据要看「实际值 vs 预期值」的差，而不是数字本身大小。</p>
+            <div class="ex"><b>工具：</b>用财经日历（如 Investing、金十数据）提前标好每周的重要数据发布时间。</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ CALCULATORS ============ -->
+      <section id="calc">
+        <div class="sec-head">
+          <h2>交易计算器：下单前先算清楚</h2>
+          <p>专业交易员和赌徒的区别之一，就是下单前会算三笔账：一个点值多少钱、要占多少保证金、这一单最多该开多少仓。三个计算器都按真实公式实时计算。</p>
+        </div>
+        <div class="calc-tabs" role="tablist" aria-label="计算器切换">
+          <button class="path-tab" data-calc="pip" aria-selected="true">点值与盈亏</button>
+          <button class="path-tab" data-calc="margin" aria-selected="false">保证金</button>
+          <button class="path-tab" data-calc="size" aria-selected="false">仓位大小</button>
+        </div>
+
+        <div class="card" id="calc-pip">
+          <div class="grid2" style="align-items:start;">
+            <div>
+              <div class="field"><label for="pipPair">货币对</label>
+                <select id="pipPair">
+                  <option value="eurusd">EUR/USD 欧元/美元</option>
+                  <option value="gbpusd">GBP/USD 英镑/美元</option>
+                  <option value="audusd">AUD/USD 澳元/美元</option>
+                  <option value="usdjpy">USD/JPY 美元/日元</option>
+                  <option value="usdchf">USD/CHF 美元/瑞郎</option>
+                  <option value="usdcny">USD/CNY 美元/人民币</option>
+                </select></div>
+              <div class="field"><label for="pipPrice">当前价格（用于换算）</label>
+                <input type="number" id="pipPrice" step="0.0001" value="1.0850" /></div>
+              <div class="field"><label for="pipLots">交易手数（1 手 = 100,000 单位）</label>
+                <input type="number" id="pipLots" step="0.01" min="0.01" value="0.5" /></div>
+              <div class="field"><label for="pipMove">价格波动（点）</label>
+                <input type="number" id="pipMove" step="1" value="50" /></div>
+            </div>
+            <div>
+              <div class="calc-out">
+                <span style="font-size:13px; color:var(--ink2);">每波动 1 个点的价值</span>
+                <div class="big mono" id="pipValueOut">$5.00</div>
+                <p id="pipPnlOut">波动 50 点 ≈ 盈亏 $250.00（未扣点差与隔夜利息）</p>
+              </div>
+              <p class="formula">公式：点值 = 交易单位 × 点的大小 ÷ 换算汇率。以 EUR/USD 为例，点大小 0.0001、美元为计价货币，1 标准手每点 = 100,000 × 0.0001 = $10。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="calc-margin" hidden>
+          <div class="grid2" style="align-items:start;">
+            <div>
+              <div class="field"><label for="mgNotional">名义交易金额（美元）</label>
+                <input type="number" id="mgNotional" step="1000" min="0" value="100000" /></div>
+              <div class="field"><label for="mgLev">杠杆倍数</label>
+                <select id="mgLev">
+                  <option value="1">1:1（无杠杆）</option>
+                  <option value="10">1:10</option>
+                  <option value="20">1:20</option>
+                  <option value="50" selected>1:50</option>
+                  <option value="100">1:100</option>
+                  <option value="200">1:200</option>
+                  <option value="500">1:500</option>
+                </select></div>
+              <div class="field"><label for="mgBalance">账户余额（美元）</label>
+                <input type="number" id="mgBalance" step="100" min="0" value="5000" /></div>
+            </div>
+            <div>
+              <div class="calc-out">
+                <span style="font-size:13px; color:var(--ink2);">所需保证金</span>
+                <div class="big mono" id="mgOut">$2,000.00</div>
+                <p id="mgOut2">占账户余额的 40.0%。价格反向波动 3.0% 就会触及这笔保证金对应的爆仓线量级——杠杆越高，保证金越少，但离爆仓也越近。</p>
+              </div>
+              <p class="formula">公式：保证金 = 名义金额 ÷ 杠杆。注意：保证金少 ≠ 风险小。1:500 杠杆下，价格只需反向动 0.2%，这笔仓位的保证金就亏光了。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="calc-size" hidden>
+          <div class="grid2" style="align-items:start;">
+            <div>
+              <div class="field"><label for="szBalance">账户余额（美元）</label>
+                <input type="number" id="szBalance" step="100" min="0" value="10000" /></div>
+              <div class="field"><label for="szRisk">单笔风险比例（建议 0.5%–2%）</label>
+                <input type="number" id="szRisk" step="0.1" min="0.1" value="1" /></div>
+              <div class="field"><label for="szStop">止损距离（点）</label>
+                <input type="number" id="szStop" step="1" min="1" value="30" /></div>
+              <div class="field"><label for="szPipVal">每手每点价值（美元，EUR/USD 约为 10）</label>
+                <input type="number" id="szPipVal" step="0.5" min="0.1" value="10" /></div>
+            </div>
+            <div>
+              <div class="calc-out">
+                <span style="font-size:13px; color:var(--ink2);">建议开仓手数</span>
+                <div class="big mono" id="szOut">0.33 手</div>
+                <p id="szOut2">这一单最多可亏 $100.00（账户的 1%）。即使连亏 10 单，也只回撤约 10%——活得久，才等得到好行情。</p>
+              </div>
+              <p class="formula">公式：手数 =（余额 × 风险%）÷（止损点数 × 每手每点价值）。这是全站最重要的一条公式，建议背下来。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ RISK ============ -->
+      <section id="risk">
+        <div class="sec-head">
+          <h2>风险管理五条铁律</h2>
+          <p>外汇市场不缺明星，缺的是活得久的人。下面五条不是鸡汤，是无数爆仓账户用真金白银换来的结论。</p>
+        </div>
+        <div class="card">
+          <ul class="risk-list">
+            <li><span class="n">01</span><div><b>单笔风险不超过账户的 1%–2%</b><p>先定止损，再按止损距离反推仓位（用上面的仓位计算器）。连亏 10 次也只伤皮毛，心态就不会崩。</p></div></li>
+            <li><span class="n">02</span><div><b>每一单都必须设止损</b><p>「等它涨回来」是爆仓最常见的遗言。止损是保险费，不是认输——它保证一次判断错误不会变成账户归零。</p></div></li>
+            <li><span class="n">03</span><div><b>杠杆是放大器，不是印钞机</b><p>1:100 杠杆下价格反向走 1% 就亏光保证金。新手建议把实际杠杆控制在 1:10 以内，等稳定盈利后再谈放大。</p></div></li>
+            <li><span class="n">04</span><div><b>盈亏比至少 1:2 再出手</b><p>止损 30 点，就要看到至少 60 点的潜在盈利空间。这样胜率只有 40% 也能长期赚钱，胜率不用高，结构要对。</p></div></li>
+            <li><span class="n">05</span><div><b>重大数据公布时空仓</b><p>非农、央行决议公布的瞬间，点差扩大、滑点频发，止损都可能跳空成交。看不懂的行情，不参与就是最好的参与。</p></div></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ============ GLOSSARY ============ -->
+      <section id="glossary">
+        <div class="sec-head">
+          <h2>术语库</h2>
+          <p>看不懂直播和研报里的黑话？先在这里查。输入关键词即可筛选。</p>
+        </div>
+        <div class="search-row">
+          <input type="search" id="termSearch" placeholder="搜索术语，如：点差、止损、非农…" aria-label="搜索术语" />
+        </div>
+        <div class="grid3" id="termGrid"></div>
+        <p id="termEmpty" style="display:none; color:var(--muted);">没有找到匹配的术语，换个关键词试试。</p>
+      </section>
+
+      <!-- ============ QUIZ ============ -->
+      <section id="quiz">
+        <div class="sec-head">
+          <h2>结业测验</h2>
+          <p>8 道题，覆盖三个阶段的核心知识点。点选答案立即判分，全部答完会给出总分和评价。</p>
+        </div>
+        <div class="card">
+          <div id="quizBody"></div>
+          <div class="quiz-score" id="quizScore">
+            <div class="big mono" id="quizScoreNum">0 / 8</div>
+            <p id="quizScoreText" style="color:var(--ink2);"></p>
+            <button class="btn primary" id="quizRetry" type="button">再测一次</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ OPEN ACCOUNT ============ -->
+      <section id="open-account">
+        <div class="sec-head">
+          <h2>准备好了？开个实盘账户，小资金练真盘</h2>
+          <p>模拟盘练的是手法，真盘练的是心态。建议先完成上面的学习路径和结业测验，再用小资金开户实盘，严格执行本站的仓位和止损规则。</p>
+        </div>
+        <div class="card" style="text-align:center; padding:34px 24px;">
+          <p style="font-size:17px; margin:0 0 6px;"><b>TMGM（TraderMax Global Markets）</b></p>
+          <p style="color:var(--ink2); margin:0 auto 20px; max-width:36em;">成立于 2013 年、总部位于澳大利亚悉尼的经纪商，受澳大利亚证券及投资委员会（ASIC）监管。点击下方按钮前往官方页面开户。</p>
+          <a class="btn primary" href="https://portal.qaplex.com/register?node=MTE3Njgz&language=zh-Hans" target="_blank" rel="noopener" style="font-size:16px; padding:12px 30px;">前往 TMGM 开户</a>
+          <p style="color:var(--muted); font-size:13px; margin:18px auto 0; max-width:36em;">风险提示：外汇保证金交易风险极高，杠杆会放大亏损，多数零售交易者最终亏损。只用闲钱交易，切勿借钱或用生活必需资金入金。</p>
+        </div>
+      </section>
+
+      <footer>
+        <div class="foot-in">
+          <div class="disclaimer"><b>风险提示：</b>外汇保证金交易属于高风险投资，杠杆会同时放大盈利与亏损，多数零售交易者最终亏损。本站所有内容（包括模拟行情、示例价格与计算器）仅供学习教育用途，不构成任何投资建议。请勿用生活必需资金交易，正式入金前先确认平台受正规监管（如 FCA、ASIC、NFA 等），并充分理解产品风险。</div>
+          <p><b>汇学堂 FX Academy</b> · 外汇交易学习网站 — 入门概念、K 线与指标、基本面、模拟盘、计算器、术语库与测验，一站学完。页面中的行情为教学模拟数据，不连接真实市场。</p>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+    /* ================= DATA ================= */
+    var LESSONS = {
+      beginner: [
+        { t:"外汇市场到底是什么", mins:"约 6 分钟", body:
+          "<p>外汇市场（Forex / FX）是全球最大的金融市场，交易的是各国货币之间的兑换比率。它没有固定的交易所大厅，而是由全球银行、机构和经纪商通过电子网络 24 小时轮转交易：悉尼开盘、东京接力、伦敦最活跃、纽约收尾，周一到周五几乎不间断。</p>" +
+          "<ul><li><b>交易量级：</b>日均成交量超过 7 万亿美元，是股市的几十倍，流动性极强，正常行情下随时能成交。</li>" +
+          "<li><b>交易对象：</b>永远是成对出现的货币对，买入一种货币的同时必然卖出另一种。</li>" +
+          "<li><b>参与者：</b>各国央行、商业银行、对冲基金、企业财务部门，以及通过经纪商参与的零售交易者（就是你）。</li></ul>" +
+          "<div class='keybox'><b>一句话记住：</b>外汇交易的本质，是判断「一种货币相对另一种货币会变贵还是变便宜」。</div>" },
+        { t:"货币对：主要、交叉与报价读法", mins:"约 7 分钟", body:
+          "<p>货币对写作 EUR/USD 这样的形式：斜杠前是<b>基础货币</b>，后是<b>计价货币</b>。报价 1.0850 的意思是：1 欧元 = 1.0850 美元。买入 EUR/USD，就是买欧元、卖美元，赌欧元升值。</p>" +
+          "<table><tr><th>类别</th><th>例子</th><th>特点</th></tr>" +
+          "<tr><td>主要货币对</td><td>EUR/USD、USD/JPY、GBP/USD</td><td>都含美元，流动性最好，点差最低，新手首选</td></tr>" +
+          "<tr><td>交叉货币对</td><td>EUR/GBP、EUR/JPY</td><td>不含美元，波动和点差通常更大</td></tr>" +
+          "<tr><td>商品货币</td><td>AUD/USD、USD/CAD</td><td>澳元、加元与大宗商品价格关联紧密</td></tr></table>" +
+          "<p>全球成交量最大的货币对是 EUR/USD，约占四分之一。注意 USD/JPY 等日元对的报价只有两位小数（150.25），它的「1 个点」是 0.01 而不是 0.0001。</p>" +
+          "<div class='keybox'><b>读图口诀：</b>看涨货币对 = 看涨基础货币、看跌计价货币，两个判断永远绑在一起。</div>" },
+        { t:"点、点差与手数：交易的计量单位", mins:"约 8 分钟", body:
+          "<p><b>点（Pip）</b>是汇率变动的最小常用单位：多数货币对是小数点后第 4 位（0.0001），日元对是第 2 位（0.01）。<b>点差（Spread）</b>是买入价（Ask）与卖出价（Bid）之差，就是你一开仓就先付出的成本，由经纪商收取。</p>" +
+          "<ul><li><b>1 标准手</b> = 100,000 单位基础货币；<b>0.1 手</b>（迷你手）= 10,000 单位；<b>0.01 手</b>（微型手）= 1,000 单位。</li>" +
+          "<li>EUR/USD 交易 1 标准手，价格每动 1 个点，盈亏约 <b>10 美元</b>；动 50 点就是约 500 美元——无论涨跌方向。</li>" +
+          "<li>点差不是固定的：重大数据公布时，点差可能从 1 点瞬间扩大到 20 点以上。</li></ul>" +
+          "<div class='warnbox'><b>新手最常见的误会：</b>以为「价格只动了一点点没关系」。手数一大，1 个点就是真金白银。先用本页的点值计算器，把每个货币对的单点价值算熟。</div>" },
+        { t:"杠杆与保证金：小钱撬动大仓位的代价", mins:"约 8 分钟", body:
+          "<p>经纪商允许你只押一小部分<b>保证金</b>，就交易大得多的名义金额，这个倍数就是<b>杠杆</b>。1:100 杠杆下，1,000 美元保证金可以开 100,000 美元（1 标准手）的仓位。</p>" +
+          "<ul><li>杠杆放大的是<b>盈亏波动</b>，不是胜率。1:100 时价格反向走 1%，保证金就归零并触发强平。</li>" +
+          "<li><b>保证金水平</b> = 净值 ÷ 已用保证金。低于经纪商的强平线（常见 50% 或更低），系统会自动平掉你的仓位。</li>" +
+          "<li>正规监管（欧盟、澳洲）对零售客户的杠杆上限是 1:30；宣称 1:500 甚至 1:1000 的平台，要先查它的监管牌照。</li></ul>" +
+          "<div class='keybox'><b>正确用法：</b>杠杆的意义是「用较少的资金占用去执行一个本来就合理大小的仓位」，而不是「把仓位开到账户承受不起」。实际杠杆 = 仓位名义金额 ÷ 账户余额，建议长期保持在 10 倍以内。</div>" },
+        { t:"做多、做空与订单类型", mins:"约 7 分钟", body:
+          "<p>外汇可以双向交易：预期升值就<b>做多（买入）</b>，预期贬值就<b>做空（卖出）</b>，跌的时候同样有机会赚钱——这是它和股票最大的不同之一。</p>" +
+          "<ul><li><b>市价单：</b>按当前价格立即成交，最常用。</li>" +
+          "<li><b>限价单（Limit）：</b>挂在比现价更「便宜」的位置等成交，如现价下方买入、上方卖出——等回调。</li>" +
+          "<li><b>止损单（Stop）：</b>价格触及预设位置自动平仓止损，或顺势突破时入场。它是你每笔交易的保险丝。</li>" +
+          "<li><b>止盈单（Take Profit）：</b>到达目标价自动落袋为安，避免贪心把盈利坐回去。</li></ul>" +
+          "<div class='keybox'><b>下单三件套：</b>方向、仓位、止损——缺了止损的订单不算完整的交易计划。开仓的那一秒，就应该已经知道错了在哪退出、对了在哪收手。</div>" }
+      ],
+      intermediate: [
+        { t:"K 线图入门：一根蜡烛讲四个价格", mins:"约 7 分钟", body:
+          "<p>每根 K 线（蜡烛图）包含一段时间内的四个价格：<b>开盘、最高、最低、收盘</b>。实体是开盘到收盘的距离，上下细线（影线）是到过但没守住的高低点。收盘高于开盘是阳线（通常绿色），反之阴线（红色）。</p>" +
+          "<ul><li><b>长下影线：</b>盘中被砸下去又被买回来，低位有承接，常见于下跌末端（锤子线）。</li>" +
+          "<li><b>长上影线：</b>冲高回落，高位抛压重（射击之星）。</li>" +
+          "<li><b>十字星：</b>开收盘几乎相等，多空僵持，常出现在趋势转折附近，需要下一根 K 线确认。</li>" +
+          "<li><b>吞没形态：</b>一根大阳线完全包住前一根阴线实体，是强烈的反转信号之一。</li></ul>" +
+          "<div class='warnbox'><b>重要提醒：</b>单根 K 线信号在小周期（如 1 分钟）上噪音极大。新手请从 1 小时、4 小时和日线图看起，周期越大，形态越可信。</div>" },
+        { t:"趋势、支撑与阻力：画线的艺术", mins:"约 8 分钟", body:
+          "<p>市场只有三种状态：上升趋势（高点和低点不断抬高）、下降趋势（不断降低）、横盘震荡。顺势交易是胜率最高的打法——「趋势是你的朋友」不是口号，是统计结论。</p>" +
+          "<ul><li><b>支撑位：</b>价格多次跌到附近就反弹的水平线，像地板；<b>阻力位</b>反之，像天花板。</li>" +
+          "<li>支撑被有效跌破后会变成阻力，反之亦然（极性转换原则）。</li>" +
+          "<li><b>趋势线：</b>连接两个以上低点画上升趋势线，连接高点画下降趋势线；被触碰的次数越多越有效。</li></ul>" +
+          "<div class='keybox'><b>实战用法：</b>上升趋势中不在阻力位追多，等价格回踩支撑或趋势线企稳再入场——同样的方向，更好的价格，更近的止损。</div>" },
+        { t:"均线、MACD、RSI：三大指标怎么配合", mins:"约 9 分钟", body:
+          "<p>指标分两大类：<b>趋势类</b>（均线、MACD）告诉你方向，<b>震荡类</b>（RSI、布林带）告诉你位置和节奏。最常见的错误是拿震荡指标在趋势行情里逆势抄底摸顶。</p>" +
+          "<ul><li><b>第一步定方向：</b>价格在 60 日均线之上只考虑做多，之下只考虑做空。</li>" +
+          "<li><b>第二步等节奏：</b>多头趋势中 RSI 回落到 40–50 区域企稳，往往是比「超卖 30」更实用的入场参考。</li>" +
+          "<li><b>第三步看确认：</b>MACD 柱体在零轴上方重新放大，说明动能回来了。</li></ul>" +
+          "<div class='keybox'><b>指标铁律：</b>指标是价格的衍生物，永远滞后于价格。它们用来「过滤和确认」，不能用来「预测」。指标堆得越多，信号互相打架得越厉害——两个足够。</div>" },
+        { t:"基本面：利率、非农与央行决议", mins:"约 8 分钟", body:
+          "<p>汇率长期由两国经济的相对强弱决定，核心变量是<b>利率预期</b>。市场交易的从来不是「现在加不加息」，而是「未来会不会比现在预期的加得更多」。</p>" +
+          "<ul><li><b>央行决议：</b>声明措辞从「耐心」改成「坚定」一个词，就能让汇率跳几十点——要读原文或权威解读。</li>" +
+          "<li><b>非农（NFP）：</b>每月第一个周五 20:30（夏令时）公布，看实际值与预期的偏差，同时留意前值修正。</li>" +
+          "<li><b>CPI 通胀：</b>高于预期 → 加息预期升温 → 本币走强，这条传导链要形成条件反射。</li></ul>" +
+          "<div class='warnbox'><b>数据公布的 15 分钟内：</b>点差扩大、报价跳空、止损滑点——这是属于算法和机构的战场，零售交易者空仓看戏性价比最高。</div>" },
+        { t:"交易时段与货币性格", mins:"约 6 分钟", body:
+          "<p>外汇 24 小时交易，但不同时段性格完全不同（以下为北京时间）：</p>" +
+          "<table><tr><th>时段</th><th>时间</th><th>性格</th></tr>" +
+          "<tr><td>亚盘（东京）</td><td>07:00–16:00</td><td>波动小，适合区间交易；日元、澳元相对活跃</td></tr>" +
+          "<tr><td>欧盘（伦敦）</td><td>15:00–24:00</td><td>全天最活跃，趋势常在此时启动，欧元、英镑主场</td></tr>" +
+          "<tr><td>美盘（纽约）</td><td>20:00–05:00</td><td>与欧盘重叠的 20:00–24:00 是全天波动之王；美国数据集中在此公布</td></tr></table>" +
+          "<div class='keybox'><b>给上班族的建议：</b>重点做欧美重叠时段（20:00–24:00），流动性好、点差低、趋势清晰；凌晨和亚盘早段的假突破最多。</div>" }
+      ],
+      advanced: [
+        { t:"构建你的第一个交易系统", mins:"约 10 分钟", body:
+          "<p>交易系统 = 一套写下来、能重复执行的规则，把「盘感」变成「流程」。一个最小可用系统包含五个要素：</p>" +
+          "<ul><li><b>市场与周期：</b>只做 1–2 个熟悉的货币对（如 EUR/USD），主周期 4 小时。</li>" +
+          "<li><b>入场条件：</b>可量化、无歧义。例如「价格在 60 均线之上 + 回踩 20 均线企稳 + 出现看涨吞没」。</li>" +
+          "<li><b>止损规则：</b>放在结构失效点（如前低下方 10 点），而不是「随便设 30 点」。</li>" +
+          "<li><b>止盈规则：</b>固定盈亏比 1:2，或移动止损跟踪趋势，二选一并坚持。</li>" +
+          "<li><b>仓位规则：</b>单笔风险恒定为账户的 1%，用仓位计算器反推手数。</li></ul>" +
+          "<div class='keybox'><b>检验标准：</b>把系统规则讲给一个完全不懂交易的人听，他能照着执行且结果和你一致——才算写清楚了。</div>" },
+        { t:"仓位管理与凯利公式的边界", mins:"约 9 分钟", body:
+          "<p>长期收益的差距，更多来自仓位管理而不是入场技巧。核心概念是<b>期望值为正</b>：期望 = 胜率 × 平均盈利 − 败率 × 平均亏损。胜率 40%、盈亏比 1:2 的系统，期望 = 0.4×2 − 0.6×1 = +0.2，是能赚钱的系统。</p>" +
+          "<ul><li><b>凯利公式</b>给出理论最优仓位比例，但它假设胜率和盈亏比已知且稳定——实盘中这两个数都在漂移，全凯利仓位波动极大。</li>" +
+          "<li>实务上用<b>固定风险分数法</b>：每单风险恒定 0.5%–1%，简单、稳健、不会被一串连亏打穿。</li>" +
+          "<li><b>连亏是常态：</b>胜率 50% 的系统，出现 6 连亏的概率并不低。仓位设计要按「最坏连亏」来，而不是按平均情况。</li></ul>" +
+          "<div class='warnbox'><b>反模式：</b>亏损加仓（马丁格尔）能在 95% 的时间里小赚，然后在剩下的 5% 里一次爆仓。期望值为负的策略，仓位技巧救不了。</div>" },
+        { t:"回测与交易日志：用数据代替感觉", mins:"约 9 分钟", body:
+          "<p>任何策略在实盘前都要过两关：<b>历史回测</b>验证它在过去是否有效，<b>模拟盘前测</b>验证你能不能执行它。两者都过了，才配用小资金实盘。</p>" +
+          "<ul><li>回测至少要覆盖一段趋势市 + 一段震荡市，只在单一行情里赚钱的策略是拟合出来的幻觉。</li>" +
+          "<li><b>交易日志</b>每笔记录：入场理由截图、止损止盈、实际结果、当时情绪。复盘时你会发现亏损大多来自计划外的交易。</li>" +
+          "<li>关注三个指标：<b>最大回撤</b>（你能扛住吗）、<b>盈亏比</b>、<b>期望值</b>。月收益率排在它们后面。</li></ul>" +
+          "<div class='keybox'><b>复盘心法：</b>把每笔亏损分成「系统内的正常亏损」和「违反规则的亏损」。前者是成本，后者才是要消灭的敌人。</div>" },
+        { t:"价格行为进阶：假突破与流动性猎杀", mins:"约 10 分钟", body:
+          "<p>当你画得出支撑阻力，要知道全市场也画得出。机构资金需要对手盘来建仓，常见手法是把价格短暂推过关键位，触发散户的止损单和突破追单，拿到流动性后反向运动——这就是<b>假突破</b>。</p>" +
+          "<ul><li><b>识别：</b>突破后 1–2 根 K 线内迅速收回关键位内侧，且突破时没有基本面消息配合。</li>" +
+          "<li><b>应对一：</b>不追第一下突破，等回踩确认站稳再入场，牺牲一点价格换确定性。</li>" +
+          "<li><b>应对二：</b>把止损放在「结构之外」而不是紧贴关键位，给噪音留出呼吸空间，再用仓位公式控制总风险。</li></ul>" +
+          "<div class='keybox'><b>认知升级：</b>关键位附近不是「支撑一定弹、阻力一定压」，而是多空双方的战场。你的优势来自等待战场分出胜负，而不是提前站队。</div>" },
+        { t:"交易心理：亏损厌恶、FOMO 与复仇交易", mins:"约 8 分钟", body:
+          "<p>知道规则和执行规则之间，隔着一个人类的大脑。三种最常见的心理陷阱：</p>" +
+          "<ul><li><b>亏损厌恶：</b>亏 100 的痛苦约为赚 100 快乐的 2 倍，于是死扛亏损单、却急于落袋盈利单——盈亏结构被彻底做反。</li>" +
+          "<li><b>FOMO（错失恐惧）：</b>看到行情大涨就追进去，通常买在情绪最热、风险最大的位置。对策：只交易计划内形态，错过永远比做错便宜。</li>" +
+          "<li><b>复仇交易：</b>刚亏一单就加大仓位想立刻赚回来。这是把交易变成赌博的临界点，需要硬规则熔断：单日亏损达 2% 立即停手关软件。</li></ul>" +
+          "<div class='keybox'><b>可执行的心理建设：</b>每笔单的风险小到「亏了也不心疼」的程度，情绪自然就稳了。心理问题 90% 是仓位问题伪装的。</div>" }
+      ]
+    };
+
+    var CONCEPTS = [
+      { icon:"⇄", t:"货币对与报价", d:"货币永远成对交易：EUR/USD 1.0850 表示 1 欧元值 1.0850 美元。买入是赌前者升值、后者贬值；报价涨，你做多赚钱、做空亏钱。", ex:"<b>例：</b>1.0850 买入 EUR/USD，涨到 1.0950，做多盈利 100 个点。" },
+      { icon:"↔", t:"点差 Spread", d:"买入价永远比卖出价高一点点，差额就是点差——经纪商的主要收入，也是你每笔交易一开仓就背上的固定成本。行情越平静、流动性越好，点差越低。", ex:"<b>例：</b>EUR/USD 报价 1.0850 / 1.0851，点差 1 个点，1 手开仓成本约 $10。" },
+      { icon:"⚖", t:"手数 Lot", d:"交易的规模单位。1 标准手 = 100,000 单位基础货币；迷你手 0.1、微型手 0.01。手数决定每个点的价值，是风险的第一道闸门。", ex:"<b>例：</b>EUR/USD 0.1 手，每点约 $1；1 手每点约 $10，相差 10 倍。" },
+      { icon:"✕", t:"杠杆 Leverage", d:"用少量保证金控制大额仓位的倍数。它不改变每个点的价值，只改变你需要押多少钱——以及价格反向多少会把你打爆仓。", ex:"<b>例：</b>1:100 杠杆开 1 手 EUR/USD 只需约 $1,085 保证金，但反向波动 1% 就亏光它。" },
+      { icon:"◎", t:"点 Pip 与点值", d:"汇率变动的计量单位，多数货币对 1 点 = 0.0001，日元对 = 0.01。点值 = 每波动 1 点你账户金额的变化，先算点值再谈仓位。", ex:"<b>例：</b>USD/JPY 在 150.00 时，1 手每点 ≈ 100,000×0.01÷150 ≈ $6.67。" },
+      { icon:"⛨", t:"止损 Stop Loss", d:"预先设定的自动平仓线：判断错了，到价离场。它把「一次错误」的代价锁死在你能承受的范围内，是活下去的前提，不是可选项。", ex:"<b>例：</b>1.0850 做多，止损设 1.0820（30 点），0.33 手最大亏损约 $100。" }
+    ];
+
+    var TERMS = [
+      ["基础货币","Base Currency","货币对中斜杠前的货币。EUR/USD 中欧元是基础货币，报价表示 1 单位基础货币值多少计价货币。"],
+      ["计价货币","Quote Currency","货币对中斜杠后的货币，报价以它计价。EUR/USD 中美元是计价货币。"],
+      ["点差","Spread","买入价（Ask）与卖出价（Bid）的差，是交易的主要成本之一，浮动点差会随行情剧烈程度变化。"],
+      ["滑点","Slippage","下单价格与实际成交价格的差异，行情剧烈波动或流动性不足时常见，止损单也可能遭遇滑点。"],
+      ["保证金","Margin","开仓时被冻结的押金，金额 = 名义交易金额 ÷ 杠杆。保证金不是成本，盈利亏损另行结算。"],
+      ["爆仓 / 强平","Margin Call / Stop Out","亏损使保证金水平低于平台规定线时，系统强制平仓以防止账户穿仓。"],
+      ["隔夜利息","Swap / Rollover","持仓过夜产生的利息收支，取决于两种货币的利率差，可能收钱也可能付钱，周三通常计三倍。"],
+      ["做多","Long","买入并持有，预期价格上涨获利。外汇中做多 EUR/USD 即买欧元卖美元。"],
+      ["做空","Short","先卖后买，预期价格下跌获利。外汇天然支持双向交易，做空没有融券限制。"],
+      ["止损","Stop Loss","预设的自动离场价格，触发后市价平仓，用于把单笔亏损锁死在计划范围内。"],
+      ["止盈","Take Profit","预设的盈利离场价格，到达后自动平仓落袋。"],
+      ["K 线","Candlestick","由开盘、最高、最低、收盘四价组成的图形成分，实体加影线，反映一段时间内多空博弈结果。"],
+      ["支撑位","Support","价格下跌时多次获得承接反弹的价位区域，被比作地板。"],
+      ["阻力位","Resistance","价格上涨时多次受阻回落的价位区域，被比作天花板。"],
+      ["非农","NFP","美国非农就业数据，每月第一个周五公布，是影响美元最强的单一数据之一。"],
+      ["点值","Pip Value","价格波动 1 个点时，账户金额的变化量。由货币对、手数和汇率共同决定。"],
+      ["回撤","Drawdown","账户净值从高点回落的幅度。最大回撤是衡量策略风险与心理承受力的核心指标。"],
+      ["财经日历","Economic Calendar","汇总各国经济数据与央行事件发布时间的工具，交易前必查，避免撞上数据行情。"],
+      ["ECN / 做市商","ECN / Market Maker","两种经纪商模式：ECN 把订单直通市场赚佣金；做市商与客户对赌成交。新手应优先选受严格监管者。"],
+      ["流动性","Liquidity","市场能以接近报价的价格快速成交大额订单的能力。流动性越好，点差越低、滑点越小。"]
+    ];
+
+    var QUIZ = [
+      { q:"EUR/USD 报价 1.0850，买入它意味着什么？", opts:["买入美元、卖出欧元","买入欧元、卖出美元","同时买入两种货币","只和欧元有关"], a:1, why:"货币对买入的是基础货币（斜杠前）。买入 EUR/USD = 买欧元、卖美元，赌欧元相对美元升值。" },
+      { q:"USD/JPY 的「1 个点」是多少？", opts:["0.0001","0.001","0.01","1.0"], a:2, why:"日元对报价只有两位小数，1 点 = 0.01。其他多数货币对是四位小数，1 点 = 0.0001。" },
+      { q:"EUR/USD 交易 1 标准手，价格波动 1 个点，盈亏约为？", opts:["$1","$10","$100","$0.1"], a:1, why:"1 标准手 = 100,000 单位，100,000 × 0.0001 = $10。这是最该背下来的数字之一。" },
+      { q:"使用 1:100 杠杆、开 1 手仓位时，价格反向波动约多少会亏光这笔保证金？", opts:["10%","5%","1%","0.1%"], a:2, why:"保证金只占名义金额的 1%，价格反向走 1%，亏损就等于全部保证金。杠杆越高，容错越小。" },
+      { q:"RSI 指标读数达到 78，通常被解读为？", opts:["超卖，可以抄底","超买，涨势过热需谨慎追高","趋势刚刚启动","与价格无关"], a:1, why:"RSI 70 以上进入超买区，提示涨势过热。但强趋势中超买可以持续，不能一见超买就逆势做空。" },
+      { q:"账户 $10,000，单笔风险 1%，止损 25 点，EUR/USD 每手每点 $10，应开多少手？", opts:["4 手","0.4 手","0.04 手","1 手"], a:1, why:"可亏金额 = 10,000 × 1% = $100；手数 = 100 ÷（25 × 10）= 0.4 手。用仓位计算器可以复算。" },
+      { q:"非农数据公布的瞬间，新手最稳妥的做法是？", opts:["提前埋伏双向订单","重仓赌方向","空仓观望，等波动平息","把止损撤掉防止被扫"], a:2, why:"数据瞬间点差扩大、滑点频发，方向更是五五开。空仓观望是期望值最高的选择。" },
+      { q:"下面哪种做法属于「亏损加仓」的马丁格尔反模式？", opts:["盈利后移动止损保护利润","亏损后加倍仓位摊低成本等待反弹","按固定 1% 风险开仓","回测后再实盘"], a:1, why:"马丁格尔在多数时候小赚，却会在单边行情中一次亏光。期望值为负的策略，靠加仓救不回来。" }
+    ];
+
+    /* ================= TICKER ================= */
+    var PAIRS = [
+      ["EUR/USD",1.0852],["GBP/USD",1.2718],["USD/JPY",154.32],["USD/CNY",7.2385],
+      ["AUD/USD",0.6591],["USD/CHF",0.8842],["EUR/GBP",0.8531],["XAU/USD",2384.50],
+      ["GBP/JPY",196.24],["EUR/JPY",167.44],["USD/CAD",1.3682],["NZD/USD",0.6118]
+    ];
+    function fmtPrice(sym,v){ return sym.indexOf("JPY")>-1||sym==="XAU/USD" ? v.toFixed(2) : v.toFixed(4); }
+    function buildTicker(){
+      var html = "";
+      for (var r=0;r<2;r++){
+        PAIRS.forEach(function(p,i){
+          var chg = Math.sin(i*1.7+r)*0.35 + (i%3-1)*0.12;
+          var cls = chg>=0 ? "tick-up":"tick-dn";
+          var arrow = chg>=0 ? "▲":"▼";
+          html += "<span class='tick-item'><b>"+p[0]+"</b><span class='mono'>"+fmtPrice(p[0],p[1])+"</span><span class='"+cls+"'>"+arrow+" "+Math.abs(chg).toFixed(2)+"%</span></span>";
+        });
+        if(r===0) html += "<span class='ticker-note'>模拟行情 · 仅供教学演示</span>";
+      }
+      document.getElementById("tickerTrack").innerHTML = html;
+    }
+    buildTicker();
+
+    /* ================= CANDLE ENGINE ================= */
+    function genCandles(n, start, vol){
+      var out=[], price=start;
+      for(var i=0;i<n;i++){
+        var drift = Math.sin(i/9)*vol*0.35;
+        var o=price;
+        var c=o + drift + (Math.random()-0.48)*vol;
+        var h=Math.max(o,c)+Math.random()*vol*0.55;
+        var l=Math.min(o,c)-Math.random()*vol*0.55;
+        out.push({o:o,h:h,l:l,c:c});
+        price=c;
+      }
+      return out;
+    }
+    function drawCandles(canvas, candles, opts){
+      opts = opts || {};
+      var dpr = window.devicePixelRatio||1;
+      var W = canvas.clientWidth, H = canvas.clientHeight || parseInt(canvas.getAttribute("height"),10);
+      if(canvas.width !== W*dpr){ canvas.width=W*dpr; canvas.height=H*dpr; }
+      var ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      ctx.clearRect(0,0,W,H);
+      var cs = getComputedStyle(document.documentElement);
+      var up = cs.getPropertyValue("--up").trim()||"#0e9f6e";
+      var dn = cs.getPropertyValue("--down").trim()||"#d94848";
+      var grid = cs.getPropertyValue("--grid").trim()||"#e3eae4";
+      var muted = cs.getPropertyValue("--muted").trim()||"#71827a";
+      var min=Infinity,max=-Infinity,i;
+      candles.forEach(function(k){ min=Math.min(min,k.l); max=Math.max(max,k.h); });
+      var pad=(max-min)*0.12||0.001; min-=pad; max+=pad;
+      function Y(v){ return H-((v-min)/(max-min))*H; }
+      ctx.strokeStyle=grid; ctx.lineWidth=1; ctx.fillStyle=muted; ctx.font="10px 'IBM Plex Mono',monospace";
+      for(i=0;i<=4;i++){ var v=min+(max-min)*i/4, y=Y(v);
+        ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke();
+        ctx.fillText(v.toFixed(4), 4, y-3); }
+      var n=candles.length, slot=W/n, bw=Math.max(2,slot*0.62);
+      candles.forEach(function(k,idx){
+        var x=idx*slot+slot/2, col=k.c>=k.o?up:dn;
+        ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=1;
+        ctx.beginPath(); ctx.moveTo(x,Y(k.h)); ctx.lineTo(x,Y(k.l)); ctx.stroke();
+        var y1=Y(Math.max(k.o,k.c)), y2=Y(Math.min(k.o,k.c));
+        ctx.fillRect(x-bw/2, y1, bw, Math.max(1.5,y2-y1));
+      });
+      if(opts.markPrice){
+        var y=Y(opts.markPrice);
+        ctx.strokeStyle=muted; ctx.setLineDash([4,4]);
+        ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); ctx.setLineDash([]);
+      }
+      if(opts.entryPrice){
+        var y2e=Y(opts.entryPrice);
+        ctx.strokeStyle=cs.getPropertyValue("--gold").trim()||"#b98a1c"; ctx.setLineDash([6,3]); ctx.lineWidth=1.2;
+        ctx.beginPath(); ctx.moveTo(0,y2e); ctx.lineTo(W,y2e); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle=cs.getPropertyValue("--gold").trim()||"#b98a1c";
+        ctx.font="10px 'IBM Plex Mono',monospace";
+        ctx.fillText("开仓 "+opts.entryPrice.toFixed(4), W-96, y2e-4);
+      }
+      return {min:min,max:max};
+    }
+
+    /* hero chart */
+    var heroCandles = genCandles(46, 1.0790, 0.0016);
+    function drawHero(){
+      var c=document.getElementById("heroChart");
+      drawCandles(c, heroCandles, {markPrice: heroCandles[heroCandles.length-1].c});
+      var last=heroCandles[heroCandles.length-1].c, first=heroCandles[0].o;
+      document.getElementById("heroPrice").textContent = last.toFixed(4);
+      var chg=(last-first)/first*100, el=document.getElementById("heroChg");
+      el.textContent=(chg>=0?"+":"")+chg.toFixed(2)+"%";
+      el.style.color = chg>=0 ? "var(--up)":"var(--down)";
+    }
+    drawHero();
+
+    /* ================= LESSONS / PATHS ================= */
+    var currentPath="beginner", doneMap={beginner:{},intermediate:{},advanced:{}}, openLesson=-1;
+    function renderLessons(){
+      var list=document.getElementById("lessonList"), html="";
+      LESSONS[currentPath].forEach(function(ls,i){
+        var done = doneMap[currentPath][i];
+        html += "<div class='lesson'><details data-idx='"+i+"'"+(openLesson===i?" open":"")+"><summary><span class='no'>"+(i+1<10?"0":"")+(i+1)+"</span><b>"+ls.t+"</b><span class='mins'>"+ls.mins+"</span><span class='chev'>▾</span></summary>" +
+          "<div class='lesson-body'>"+ls.body+"</div></details>" +
+          "<div class='lesson-foot'><button class='btn small done-btn"+(done?" done":"")+"' type='button' data-lesson='"+i+"'>"+(done?"✓ 已学完":"标记为已学完")+"</button><span>"+(done?"这一课已完成，继续下一课吧":"学完这一课后点这里打卡")+"</span></div></div>";
+      });
+      list.innerHTML=html;
+      list.querySelectorAll(".lesson details").forEach(function(d){
+        d.addEventListener("toggle", function(){ if(d.open) openLesson=parseInt(d.getAttribute("data-idx"),10); });
+      });
+      list.querySelectorAll(".done-btn").forEach(function(btn){
+        btn.addEventListener("click", function(){
+          var i=btn.getAttribute("data-lesson");
+          doneMap[currentPath][i]=!doneMap[currentPath][i];
+          renderLessons(); updateProgress();
+        });
+      });
+      updateProgress();
+    }
+    function updateProgress(){
+      var total=LESSONS[currentPath].length, done=0;
+      for(var k in doneMap[currentPath]) if(doneMap[currentPath][k]) done++;
+      document.getElementById("progressText").textContent="本阶段进度 "+done+" / "+total;
+      document.getElementById("progressFill").style.width=(total?done/total*100:0)+"%";
+    }
+    document.querySelectorAll(".path-tab[data-path]").forEach(function(tab){
+      tab.addEventListener("click", function(){
+        document.querySelectorAll(".path-tab[data-path]").forEach(function(t){ t.setAttribute("aria-selected","false"); });
+        tab.setAttribute("aria-selected","true");
+        currentPath=tab.getAttribute("data-path");
+        openLesson=-1;
+        renderLessons();
+      });
+    });
+    renderLessons();
+
+    /* ================= CONCEPTS ================= */
+    document.getElementById("conceptGrid").innerHTML = CONCEPTS.map(function(c){
+      return "<div class='card concept'><h3><span class='ic'>"+c.icon+"</span>"+c.t+"</h3><p>"+c.d+"</p><div class='ex'>"+c.ex+"</div></div>";
+    }).join("");
+
+    /* ================= SIMULATOR ================= */
+    var sim = {
+      candles: genCandles(42, 1.0850, 0.0011),
+      price: 0, playing: true, timer: null,
+      balance: 10000, position: null, trades: 0, log: []
+    };
+    sim.price = sim.candles[sim.candles.length-1].c;
+    var SPREAD = 0.00012; /* 1.2 pips */
+    function simStep(){
+      var last = sim.candles[sim.candles.length-1];
+      var o = last.c;
+      var drift = Math.sin(sim.candles.length/11)*0.00035;
+      var c = o + drift + (Math.random()-0.485)*0.0011;
+      var k = { o:o, c:c, h:Math.max(o,c)+Math.random()*0.0005, l:Math.min(o,c)-Math.random()*0.0005 };
+      sim.candles.push(k); if(sim.candles.length>42) sim.candles.shift();
+      sim.price = c;
+      renderSim();
+    }
+    function floatPnl(){
+      if(!sim.position) return 0;
+      var p=sim.position, diff = p.side==="long" ? (sim.price-p.entry) : (p.entry-sim.price);
+      return diff/0.0001*10*p.lots;
+    }
+    function renderSim(){
+      var c=document.getElementById("simChart");
+      drawCandles(c, sim.candles, { markPrice: sim.price, entryPrice: sim.position?sim.position.entry:null });
+      document.getElementById("simPrice").textContent = sim.price.toFixed(4);
+      var first = sim.candles[0].o, chg=(sim.price-first)/first*100, el=document.getElementById("simChg");
+      el.textContent=(chg>=0?"▲ +":"▼ ")+chg.toFixed(2)+"%";
+      el.style.color = chg>=0?"var(--up)":"var(--down)";
+      var fp=floatPnl();
+      document.getElementById("acctBalance").textContent="$"+sim.balance.toFixed(2);
+      document.getElementById("acctEquity").textContent="$"+(sim.balance+fp).toFixed(2);
+      var fl=document.getElementById("acctFloat");
+      fl.textContent=(fp>=0?"+$":"-$")+Math.abs(fp).toFixed(2);
+      fl.style.color = !sim.position ? "" : (fp>=0?"var(--up)":"var(--down)");
+      document.getElementById("acctTrades").textContent=sim.trades+" 笔";
+      var box=document.getElementById("posBox");
+      if(sim.position){
+        var p=sim.position;
+        box.classList.add("has");
+        box.innerHTML="<b>"+(p.side==="long"?"做多（买入）":"做空（卖出）")+"</b> "+p.lots+" 手 @ "+p.entry.toFixed(4)+
+          "<br/>当前浮动盈亏：<span class='"+(fp>=0?"pnl-pos":"pnl-neg")+"'>"+(fp>=0?"+$":"-$")+Math.abs(fp).toFixed(2)+"</span>"+
+          "<br/><span style='font-size:12.5px;'>每波动 1 点 ≈ $"+(10*p.lots).toFixed(2)+"，注意控制风险。</span>";
+      } else {
+        box.classList.remove("has");
+        box.textContent="当前无持仓。点「买入」或「卖出」开第一笔仓。";
+      }
+      document.getElementById("closeBtn").disabled = !sim.position;
+      document.getElementById("buyBtn").disabled = !!sim.position;
+      document.getElementById("sellBtn").disabled = !!sim.position;
+    }
+    function openPos(side){
+      var lots=parseFloat(document.getElementById("simLots").value);
+      var entry = side==="long" ? sim.price+SPREAD : sim.price; /* buyers pay the ask */
+      sim.position={side:side, lots:lots, entry:entry};
+      renderSim();
+    }
+    function closePos(){
+      if(!sim.position) return;
+      var pnl=floatPnl(), p=sim.position;
+      sim.balance+=pnl; sim.trades++;
+      sim.log.unshift({side:p.side, lots:p.lots, entry:p.entry, exit:sim.price, pnl:pnl});
+      sim.position=null;
+      var tb=document.getElementById("tradeLogBody");
+      tb.innerHTML = sim.log.map(function(t){
+        return "<tr><td>"+(t.side==="long"?"做多":"做空")+"</td><td class='mono'>"+t.lots+"</td><td class='mono'>"+t.entry.toFixed(4)+"</td><td class='mono'>"+t.exit.toFixed(4)+"</td><td class='"+(t.pnl>=0?"pnl-pos":"pnl-neg")+"'>"+(t.pnl>=0?"+$":"-$")+Math.abs(t.pnl).toFixed(2)+"</td></tr>";
+      }).join("");
+      renderSim();
+    }
+    document.getElementById("buyBtn").addEventListener("click", function(){ openPos("long"); });
+    document.getElementById("sellBtn").addEventListener("click", function(){ openPos("short"); });
+    document.getElementById("closeBtn").addEventListener("click", closePos);
+    document.getElementById("simPlayBtn").addEventListener("click", function(){
+      sim.playing=!sim.playing;
+      this.textContent = sim.playing ? "⏸ 暂停" : "▶ 继续";
+      if(sim.playing){ sim.timer=setInterval(simStep,900); } else { clearInterval(sim.timer); }
+    });
+    document.getElementById("simResetBtn").addEventListener("click", function(){
+      sim.balance=10000; sim.position=null; sim.trades=0; sim.log=[];
+      sim.candles=genCandles(42,1.0850,0.0011); sim.price=sim.candles[sim.candles.length-1].c;
+      document.getElementById("tradeLogBody").innerHTML="<tr><td colspan='5' style='color:var(--muted);'>暂无记录</td></tr>";
+      renderSim();
+    });
+    sim.timer=setInterval(simStep,900);
+    renderSim();
+
+    /* ================= RSI ================= */
+    var rsiSlider=document.getElementById("rsiSlider");
+    function rsiUpdate(){
+      var v=parseInt(rsiSlider.value,10);
+      document.getElementById("rsiValue").textContent=v;
+      document.getElementById("rsiMarker").style.left=v+"%";
+      var txt, col;
+      if(v>=70){ txt="超买区：涨势过热，追高风险大"; col="var(--down)"; }
+      else if(v<=30){ txt="超卖区：跌势过度，留意反弹"; col="var(--up)"; }
+      else if(v>55){ txt="偏强区：多头略占优势"; col="var(--ink2)"; }
+      else if(v<45){ txt="偏弱区：空头略占优势"; col="var(--ink2)"; }
+      else { txt="中性区域，多空力量均衡"; col="var(--ink2)"; }
+      var t=document.getElementById("rsiText"); t.textContent=txt; t.style.color=col;
+    }
+    rsiSlider.addEventListener("input", rsiUpdate); rsiUpdate();
+
+    /* ================= CALCULATORS ================= */
+    document.querySelectorAll(".path-tab[data-calc]").forEach(function(tab){
+      tab.addEventListener("click", function(){
+        document.querySelectorAll(".path-tab[data-calc]").forEach(function(t){ t.setAttribute("aria-selected","false"); });
+        tab.setAttribute("aria-selected","true");
+        ["pip","margin","size"].forEach(function(k){ document.getElementById("calc-"+k).hidden = k!==tab.getAttribute("data-calc"); });
+      });
+    });
+    function pipCalc(){
+      var pair=document.getElementById("pipPair").value;
+      var price=parseFloat(document.getElementById("pipPrice").value)||0;
+      var lots=parseFloat(document.getElementById("pipLots").value)||0;
+      var move=parseFloat(document.getElementById("pipMove").value)||0;
+      var units=lots*100000, pipVal;
+      if(pair==="usdjpy"){ pipVal = price>0 ? units*0.01/price : 0; }
+      else if(pair==="usdchf"||pair==="usdcny"){ pipVal = price>0 ? units*0.0001/price : 0; }
+      else { pipVal = units*0.0001; }
+      document.getElementById("pipValueOut").textContent="$"+pipVal.toFixed(2);
+      document.getElementById("pipPnlOut").textContent="波动 "+move+" 点 ≈ 盈亏 $"+(pipVal*move).toFixed(2)+"（未扣点差与隔夜利息）";
+    }
+    ["pipPair","pipPrice","pipLots","pipMove"].forEach(function(id){ document.getElementById(id).addEventListener("input", pipCalc); });
+    document.getElementById("pipPair").addEventListener("change", function(){
+      var defs={eurusd:1.0850,gbpusd:1.2718,audusd:0.6591,usdjpy:154.32,usdchf:0.8842,usdcny:7.2385};
+      document.getElementById("pipPrice").value=defs[this.value]; pipCalc();
+    });
+    pipCalc();
+
+    function marginCalc(){
+      var notional=parseFloat(document.getElementById("mgNotional").value)||0;
+      var lev=parseFloat(document.getElementById("mgLev").value)||1;
+      var bal=parseFloat(document.getElementById("mgBalance").value)||0;
+      var mg=notional/lev;
+      document.getElementById("mgOut").textContent="$"+mg.toFixed(2);
+      var pct = bal>0 ? (mg/bal*100) : 0;
+      var adverse = lev>0 ? (100/lev) : 0;
+      document.getElementById("mgOut2").textContent="占账户余额的 "+pct.toFixed(1)+"%。" +
+        (bal>0 && mg>bal ? "注意：保证金已超过账户余额，这笔仓位根本开不出来。" :
+        "以这笔保证金计，价格反向波动约 "+adverse.toFixed(1)+"% 就会亏光它——杠杆越高，保证金越少，但离爆仓也越近。");
+    }
+    ["mgNotional","mgLev","mgBalance"].forEach(function(id){ document.getElementById(id).addEventListener("input", marginCalc); document.getElementById(id).addEventListener("change", marginCalc); });
+    marginCalc();
+
+    function sizeCalc(){
+      var bal=parseFloat(document.getElementById("szBalance").value)||0;
+      var risk=parseFloat(document.getElementById("szRisk").value)||0;
+      var stop=parseFloat(document.getElementById("szStop").value)||0;
+      var pv=parseFloat(document.getElementById("szPipVal").value)||0;
+      var riskAmt=bal*risk/100;
+      var lots = (stop>0&&pv>0) ? riskAmt/(stop*pv) : 0;
+      document.getElementById("szOut").textContent=lots.toFixed(2)+" 手";
+      document.getElementById("szOut2").textContent="这一单最多可亏 $"+riskAmt.toFixed(2)+"（账户的 "+risk+"%）。即使连亏 10 单，也只回撤约 "+(risk*10)+"%——活得久，才等得到好行情。";
+    }
+    ["szBalance","szRisk","szStop","szPipVal"].forEach(function(id){ document.getElementById(id).addEventListener("input", sizeCalc); });
+    sizeCalc();
+
+    /* ================= GLOSSARY ================= */
+    var termGrid=document.getElementById("termGrid");
+    termGrid.innerHTML = TERMS.map(function(t){
+      return "<div class='card term' data-key='"+(t[0]+" "+t[1]).toLowerCase()+"'><h3>"+t[0]+"<span class='en'>"+t[1]+"</span></h3><p>"+t[2]+"</p></div>";
+    }).join("");
+    document.getElementById("termSearch").addEventListener("input", function(){
+      var q=this.value.trim().toLowerCase(), visible=0;
+      termGrid.querySelectorAll(".term").forEach(function(el){
+        var hit = !q || el.getAttribute("data-key").indexOf(q)>-1 || el.textContent.toLowerCase().indexOf(q)>-1;
+        el.classList.toggle("hide", !hit); if(hit) visible++;
+      });
+      document.getElementById("termEmpty").style.display = visible? "none":"block";
+    });
+
+    /* ================= QUIZ ================= */
+    var answered=0, correct=0;
+    function renderQuiz(){
+      answered=0; correct=0;
+      document.getElementById("quizScore").classList.remove("show");
+      var html="";
+      QUIZ.forEach(function(item,qi){
+        html+="<div class='quiz-q'><h3><span class='qn'>Q"+(qi+1)+"</span>"+item.q+"</h3>";
+        item.opts.forEach(function(op,oi){
+          html+="<button class='opt' type='button' data-q='"+qi+"' data-o='"+oi+"'>"+op+"</button>";
+        });
+        html+="<div class='quiz-why' id='why-"+qi+"'>"+item.why+"</div></div>";
+      });
+      var body=document.getElementById("quizBody"); body.innerHTML=html;
+      body.querySelectorAll(".opt").forEach(function(btn){
+        btn.addEventListener("click", function(){
+          var qi=parseInt(btn.getAttribute("data-q"),10), oi=parseInt(btn.getAttribute("data-o"),10);
+          var item=QUIZ[qi];
+          body.querySelectorAll(".opt[data-q='"+qi+"']").forEach(function(b){
+            b.disabled=true;
+            if(parseInt(b.getAttribute("data-o"),10)===item.a) b.classList.add("correct");
+          });
+          if(oi===item.a){ correct++; } else { btn.classList.add("wrong"); }
+          document.getElementById("why-"+qi).classList.add("show");
+          answered++;
+          if(answered===QUIZ.length){
+            var sc=document.getElementById("quizScore");
+            document.getElementById("quizScoreNum").textContent=correct+" / "+QUIZ.length;
+            var msg = correct===8 ? "满分！核心概念已经过关，可以去模拟盘里把系统跑起来了。" :
+              correct>=6 ? "基础很扎实。把答错的题对应课程再翻一遍，你就完整了。" :
+              correct>=4 ? "概念记住了一半，建议回到进阶课程把指标和仓位两节再学一遍。" :
+              "别灰心，这正是学习路径存在的意义——从入门第一课重新走一遍，再来测。";
+            document.getElementById("quizScoreText").textContent=msg;
+            sc.classList.add("show");
+            sc.scrollIntoView({behavior:"smooth", block:"center"});
+          }
+        });
+      });
+    }
+    document.getElementById("quizRetry").addEventListener("click", renderQuiz);
+    renderQuiz();
+
+    /* redraw charts on resize / theme change */
+    var rsz; window.addEventListener("resize", function(){ clearTimeout(rsz); rsz=setTimeout(function(){ drawHero(); renderSim(); },200); });
+    if(window.matchMedia){ window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function(){ setTimeout(function(){ drawHero(); renderSim(); },60); }); }
+    </script>
+  </body>
+</html>
